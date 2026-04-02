@@ -1,0 +1,61 @@
+# IDE / editor
+.vscode/
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+
+# Build outputs
+**/bin/
+**/obj/
+publish/
+
+# NuGet
+*.nupkg
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+dist/
+build/
+.vite/
+
+# Environment
+.env
+.env.*
+
+# Database and backups
+*.db
+*.sqlite
+*.bak
+src/backend/tasks.db.bak
+*.db-shm
+*.db-wal
+
+# Logs and runtime files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+
+# Test results / coverage
+TestResults/
+*.trx
+coverage/
+coverage-final.json
+lcov-report/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor swap / temp
+*~
+*.swp
+*.swo
+ 
+# Static web root
+wwwroot/

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using TodoBackend.Data;
-using TodoBackend.Models;
+using TodoBackend.Dtos;
 using TodoBackend.Services;
 
 namespace TodoBackend.Tests;
@@ -26,8 +26,7 @@ public class TaskServiceTests
         var service = new TodoBackend.Services.TaskService(db, logger);
 
         var due = DateTime.UtcNow.AddDays(7);
-        var item = new TaskItem { Title = "Test", DueBy = due };
-        var created = await service.CreateAsync(item);
+        var created = await service.CreateAsync(new CreateTaskDto("Test", DueBy: due));
 
         var fetched = await service.GetAsync(created.Id);
         Assert.NotNull(fetched);
@@ -43,11 +42,9 @@ public class TaskServiceTests
         var logger = new Microsoft.Extensions.Logging.Abstractions.NullLogger<TodoBackend.Services.TaskService>();
         var service = new TodoBackend.Services.TaskService(db, logger);
 
-        var item = new TaskItem { Title = "Before", DueBy = DateTime.UtcNow.AddDays(3) };
-        var created = await service.CreateAsync(item);
+        var created = await service.CreateAsync(new CreateTaskDto("Before", DueBy: DateTime.UtcNow.AddDays(3)));
 
-        created.Title = "After";
-        var ok = await service.UpdateAsync(created.Id, created);
+        var ok = await service.UpdateAsync(created.Id, new UpdateTaskDto("After", created.IsComplete, created.DueBy));
 
         Assert.True(ok);
         var fetched = await service.GetAsync(created.Id);
@@ -61,8 +58,7 @@ public class TaskServiceTests
         var logger = new Microsoft.Extensions.Logging.Abstractions.NullLogger<TodoBackend.Services.TaskService>();
         var service = new TodoBackend.Services.TaskService(db, logger);
 
-        var item = new TaskItem { Title = "ToDelete", DueBy = DateTime.UtcNow.AddDays(1) };
-        var created = await service.CreateAsync(item);
+        var created = await service.CreateAsync(new CreateTaskDto("ToDelete", DueBy: DateTime.UtcNow.AddDays(1)));
 
         var ok = await service.DeleteAsync(created.Id);
         Assert.True(ok);

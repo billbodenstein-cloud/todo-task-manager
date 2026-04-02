@@ -47,6 +47,30 @@ npm run dev
 - The backend uses SQLite by default. The DB file is `src/backend/tasks.db` (create/delete to reset data).
 - Swagger UI is available in development at `http://localhost:5000/swagger`.
 
+Regenerating API types
+
+The frontend TypeScript types in `src/frontend/src/api-types.gen.ts` are auto-generated from the
+backend's OpenAPI spec. Regenerate them whenever the backend DTOs change:
+
+1. Build the backend and emit `openapi.json`:
+
+```bash
+# From repo root
+dotnet tool restore
+dotnet build src/backend/TodoBackend.csproj
+cd src/backend
+dotnet swagger tofile --output ../frontend/openapi.json bin/Debug/net8.0/TodoBackend.dll v1
+```
+
+2. Generate TypeScript types from the spec:
+
+```bash
+cd src/frontend
+npm run generate:api
+```
+
+The script is defined as `"generate:api"` in `src/frontend/package.json` and uses `openapi-typescript`.
+
 Tests
 
 - Unit tests live in `src/backend/Tests`. Run them with:

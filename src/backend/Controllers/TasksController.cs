@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using TodoBackend.Models;
+using TodoBackend.Dtos;
 using TodoBackend.Services;
 
 namespace TodoBackend.Controllers;
@@ -12,9 +12,12 @@ public class TasksController : ControllerBase
     public TasksController(ITaskService service) => _service = service;
 
     [HttpGet]
+    [ProducesResponseType(typeof(List<TaskItemDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll() => Ok(await _service.GetAllAsync());
 
     [HttpGet("{id}")]
+    [ProducesResponseType(typeof(TaskItemDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(int id)
     {
         var item = await _service.GetAsync(id);
@@ -22,20 +25,25 @@ public class TasksController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(TaskItem item)
+    [ProducesResponseType(typeof(TaskItemDto), StatusCodes.Status201Created)]
+    public async Task<IActionResult> Create(CreateTaskDto dto)
     {
-        var created = await _service.CreateAsync(item);
+        var created = await _service.CreateAsync(dto);
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, TaskItem updated)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(int id, UpdateTaskDto dto)
     {
-        var ok = await _service.UpdateAsync(id, updated);
+        var ok = await _service.UpdateAsync(id, dto);
         return ok ? NoContent() : NotFound();
     }
 
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id)
     {
         var ok = await _service.DeleteAsync(id);

@@ -1,10 +1,8 @@
-export type TaskItem = {
-  id: number;
-  title: string;
-  isComplete: boolean;
-  createdAt: string;
-  dueBy?: string | null;
-};
+import type { TaskItem } from './models/TaskItem';
+import type { components } from './api-types.gen';
+
+type CreateTaskBody = components['schemas']['CreateTaskDto'];
+type UpdateTaskBody = components['schemas']['UpdateTaskDto'];
 
 async function readError(res: Response) {
   try {
@@ -39,8 +37,7 @@ export async function fetchTasks(): Promise<TaskItem[]> {
 }
 
 export async function createTask(title: string, dueBy?: string | null): Promise<TaskItem> {
-  const body: any = { title, isComplete: false };
-  if (dueBy) body.dueBy = dueBy;
+  const body: CreateTaskBody = { title, isComplete: false, dueBy: dueBy ?? null };
   const res = await fetch(
     '/api/tasks',
     {
@@ -57,12 +54,13 @@ export async function createTask(title: string, dueBy?: string | null): Promise<
 }
 
 export async function updateTask(task: TaskItem): Promise<void> {
+  const body: UpdateTaskBody = { title: task.title, isComplete: task.isComplete, dueBy: task.dueBy ?? null };
   const res = await fetch(
     `/api/tasks/${task.id}`,
     {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(task)
+      body: JSON.stringify(body)
     }
   );
   if (!res.ok) {

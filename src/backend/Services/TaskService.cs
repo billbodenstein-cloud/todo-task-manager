@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TodoBackend.Data;
+using TodoBackend.Dtos;
 using TodoBackend.Models;
 
 namespace TodoBackend.Services;
@@ -15,11 +16,15 @@ public class TaskService : ITaskService
         _logger = logger;
     }
 
-    public async Task<List<TaskItem>> GetAllAsync()
+    private static TaskItemDto ToDto(TaskItem t) =>
+        new(t.Id, t.Title, t.IsComplete, t.CreatedAt, t.DueBy);
+
+    public async Task<List<TaskItemDto>> GetAllAsync()
     {
         try
         {
-            return await _db.Tasks.OrderByDescending(t => t.CreatedAt).ToListAsync();
+            var items = await _db.Tasks.OrderByDescending(t => t.CreatedAt).ToListAsync();
+            return items.Select(ToDto).ToList();
         }
         catch (Exception ex)
         {
@@ -28,11 +33,12 @@ public class TaskService : ITaskService
         }
     }
 
-    public async Task<TaskItem?> GetAsync(int id)
+    public async Task<TaskItemDto?> GetAsync(int id)
     {
         try
         {
-            return await _db.Tasks.FindAsync(id);
+            var item = await _db.Tasks.FindAsync(id);
+            return item is null ? null : ToDto(item);
         }
         catch (Exception ex)
         {
@@ -41,30 +47,36 @@ public class TaskService : ITaskService
         }
     }
 
-    public async Task<TaskItem> CreateAsync(TaskItem item)
+    public async Task<TaskItemDto> CreateAsync(CreateTaskDto dto)
     {
         try
         {
+            var item = new TaskItem
+            {
+                Title = dto.Title,
+                IsComplete = dto.IsComplete,
+                DueBy = dto.DueBy
+            };
             _db.Tasks.Add(item);
             await _db.SaveChangesAsync();
-            return item;
+            return ToDto(item);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "CreateAsync failed for item {@Item}", item);
+            _logger.LogError(ex, "CreateAsync failed for dto {@Dto}", dto);
             throw;
         }
     }
 
-    public async Task<bool> UpdateAsync(int id, TaskItem updated)
+    public async Task<bool> UpdateAsync(int id, UpdateTaskDto dto)
     {
         try
         {
             var existing = await _db.Tasks.FindAsync(id);
             if (existing is null) return false;
-            existing.Title = updated.Title;
-            existing.IsComplete = updated.IsComplete;
-            existing.DueBy = updated.DueBy;
+            existing.Title = dto.Title;
+            existing.IsComplete = dto.IsComplete;
+            existing.DueBy = dto.DueBy;
             await _db.SaveChangesAsync();
             return true;
         }

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchTasks, createTask, updateTask, deleteTask } from '../api';
 import { TaskItem } from '../models/TaskItem';
@@ -9,7 +9,6 @@ import TaskForm from './TaskForm';
 
 export default function TaskList() {
   const qc = useQueryClient();
-  //const [error, setError] = useState<string | null>(null);
 
   const { data: tasks = [], isLoading, error: queryError } = useQuery<TaskItem[], Error>(
     ['tasks'],
@@ -51,8 +50,15 @@ export default function TaskList() {
   );
 
   const [selected, setSelected] = useState<TaskItem | null>(null);
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
 
-  const rows = tasks.map(t => ({ ...t }));
+  const handleDelete = useCallback((id: number) => {
+    if (selectedRef.current?.id === id) setSelected(null);
+    deleteMut.mutate(id);
+  }, [deleteMut.mutate]);
+
+  const rows = useMemo(() => tasks.map(t => ({ ...t })), [tasks]);
 
   const columns = useMemo<GridColDef[]>(() => [
     { field: 'title', headerName: 'Title', flex: 1, minWidth: 150 },
@@ -84,14 +90,14 @@ export default function TaskList() {
           size="small" 
           onClick={(e) => {
             e.stopPropagation();
-            deleteMut.mutate(params.row.id);
+            handleDelete(params.row.id);
           }}
         >
           <CloseIcon />
         </IconButton>        
       )
     }
-  ], [deleteMut])
+  ], [handleDelete])
 
 
   const handleRowClick = (params: GridRowParams) => setSelected(params.row as TaskItem);
@@ -136,30 +142,29 @@ export default function TaskList() {
             <Button variant="contained" onClick={handleNew}>New Task</Button>
           </Box>
 
-          <div style={{ height: 480, width: '100%' }}>
-            <DataGrid
-              className="tasks-grid"
-              rows={rows}
-              columns={columns}
-              getRowId={r => r.id}
-              loading={isLoading}
-              onRowClick={handleRowClick}
-              // disableRowSelectionOnClick
-              autoHeight={false}
-              initialState={{
-                pagination: {
-                  paginationModel: { pageSize: 10, page: 0 },
-                },
-              }}
-              // TODO: May want this to be configurable; also if supporting large datasets, probably
-              // use server-side pagination, sorting, and filtering instead of client-side;
-              // For simplificity, for now, do everything from client
-              pageSizeOptions={[10]}
-            />
-          </div>
+          {/* NOTE: Using MUI Datagrid for simplicity and to save time supporting pagination, sorting, and filtering */}
+          <DataGrid
+            className="tasks-grid"
+            rows={rows}
+            columns={columns}
+            getRowId={r => r.id}
+            loading={isLoading}
+            onRowClick={handleRowClick}
+            autoHeight
+            initialState={{
+              pagination: {
+                paginationModel: { pageSize: 10, page: 0 },
+              },
+            }}
+            // TODO: May want this to be configurable; also if supporting large datasets, probably
+            // use server-side pagination, sorting, and filtering instead of client-side. 
+            pageSizeOptions={[10]}
+          />
         </Box>
 
-        <TaskForm task={selected} onClose={handleCloseForm} onCreate={handleCreate} onUpdate={handleUpdate} />
+        <Box sx={{ width: 320, flexShrink: 0 }}>
+          <TaskForm task={selected} onClose={handleCloseForm} onCreate={handleCreate} onUpdate={handleUpdate} />
+        </Box>
       </Box>
     </Box>
   )

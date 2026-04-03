@@ -65,4 +65,56 @@ public class TaskServiceTests
         var fetched = await service.GetAsync(created.Id);
         Assert.Null(fetched);
     }
+
+    [Fact]
+    public async Task CreateAsync_DuplicateTitle_Throws()
+    {
+        using var db = CreateInMemoryDb(nameof(CreateAsync_DuplicateTitle_Throws));
+        var logger = new Microsoft.Extensions.Logging.Abstractions.NullLogger<TodoBackend.Services.TaskService>();
+        var service = new TodoBackend.Services.TaskService(db, logger);
+
+        await service.CreateAsync(new CreateTaskDto("Duplicate Title"));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CreateAsync(new CreateTaskDto("Duplicate Title")));
+    }
+
+    [Fact]
+    public async Task CreateAsync_DuplicateTitle_CaseInsensitive_Throws()
+    {
+        using var db = CreateInMemoryDb(nameof(CreateAsync_DuplicateTitle_CaseInsensitive_Throws));
+        var logger = new Microsoft.Extensions.Logging.Abstractions.NullLogger<TodoBackend.Services.TaskService>();
+        var service = new TodoBackend.Services.TaskService(db, logger);
+
+        await service.CreateAsync(new CreateTaskDto("My Task"));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CreateAsync(new CreateTaskDto("MY TASK")));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_DuplicateTitle_Throws()
+    {
+        using var db = CreateInMemoryDb(nameof(UpdateAsync_DuplicateTitle_Throws));
+        var logger = new Microsoft.Extensions.Logging.Abstractions.NullLogger<TodoBackend.Services.TaskService>();
+        var service = new TodoBackend.Services.TaskService(db, logger);
+
+        await service.CreateAsync(new CreateTaskDto("Existing Task"));
+        var second = await service.CreateAsync(new CreateTaskDto("Second Task"));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.UpdateAsync(second.Id, new UpdateTaskDto("Existing Task", second.IsComplete, second.DueBy)));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_SameTitle_Succeeds()
+    {
+        using var db = CreateInMemoryDb(nameof(UpdateAsync_SameTitle_Succeeds));
+        var logger = new Microsoft.Extensions.Logging.Abstractions.NullLogger<TodoBackend.Services.TaskService>();
+        var service = new TodoBackend.Services.TaskService(db, logger);
+
+        var task = await service.CreateAsync(new CreateTaskDto("My Task"));
+
+        // Saving with the same title (e.g. only changing isComplete) should not throw
+        var ok = await service.UpdateAsync(task.Id, new UpdateTaskDto("My Task", true, task.DueBy));
+        Assert.True(ok);
+    }
 }

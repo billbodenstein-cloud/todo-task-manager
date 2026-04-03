@@ -21,7 +21,13 @@ export default function TaskForm({ task, onClose, onCreate, onUpdate }: Props) {
   return (
     <Box className="task-form" sx={{ width: 320, p: 2 }}>
       <Typography variant="h6" gutterBottom>{isNew ? 'New Task' : 'Edit Task'}</Typography>
-      <TextField fullWidth label="Title" value={title} onChange={e => setTitle(e.target.value)} sx={{ mb: 2 }} />
+      <TextField 
+        fullWidth 
+        label="Title" 
+        value={title} 
+        onChange={e => setTitle(e.target.value)} 
+        sx={{ mb: 2 }} 
+      />
       {errors.title && <Typography sx={{ color: 'orange', fontSize: '0.85rem', mb: 1 }}>{errors.title}</Typography>}
       <TextField
         fullWidth
@@ -33,7 +39,10 @@ export default function TaskForm({ task, onClose, onCreate, onUpdate }: Props) {
         sx={{ mb: 2 }}
       />
       {errors.dueBy && <Typography sx={{ color: 'orange', fontSize: '0.85rem', mb: 1 }}>{errors.dueBy}</Typography>}
-      <FormControlLabel control={<Checkbox checked={isComplete} onChange={e => setIsComplete(e.target.checked)} />} label="Complete" />
+      <FormControlLabel 
+        control={<Checkbox checked={isComplete} onChange={e => setIsComplete(e.target.checked)} />} 
+        label="Complete" 
+      />
       <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
         <Button variant="contained" onClick={handleSave} disabled={!title.trim()}>
           Save

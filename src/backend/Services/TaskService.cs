@@ -51,6 +51,13 @@ public class TaskService : ITaskService
     {
         try
         {
+            var duplicate = await _db.Tasks
+                .AnyAsync(t => t.Title.ToLower() == dto.Title.ToLower());
+            // TODO: duplicate title check a good idea?  User might want to have multiple tasks with the same title,
+            // like a daily repeatable task.  Keeping it here to show how to handle validation and errors.
+            if (duplicate)
+                throw new InvalidOperationException($"A task with the title '{dto.Title}' already exists.");
+
             var item = new TaskItem
             {
                 Title = dto.Title,
@@ -74,6 +81,12 @@ public class TaskService : ITaskService
         {
             var existing = await _db.Tasks.FindAsync(id);
             if (existing is null) return false;
+
+            var duplicate = await _db.Tasks
+                .AnyAsync(t => t.Id != id && t.Title.ToLower() == dto.Title.ToLower());
+            if (duplicate)
+                throw new InvalidOperationException($"A task with the title '{dto.Title}' already exists.");
+
             existing.Title = dto.Title;
             existing.IsComplete = dto.IsComplete;
             existing.DueBy = dto.DueBy;

@@ -2,6 +2,8 @@
 
 Simple Todo-Task-Manager with an ASP.NET Core backend and a React + TypeScript frontend.
 
+> **Single-user only.** The data model has no `userId` field and the API does not filter tasks by user. All tasks are shared in a single list. Multi-user support would require adding a user identity model and per-user filtering at the API and data layers.
+
 Project layout
 
 - `src/backend` — ASP.NET Core Web API (hosts built frontend from `wwwroot`, uses SQLite `tasks.db`).
@@ -103,3 +105,5 @@ Next steps (suggestions)
 
 - Add a Dockerfile for the backend and frontend build stage.
 - Add integration tests for API + in-memory web host.
+- Consider e2e testing with Cypress.
+- See in-code TODO comments for other suggestions.

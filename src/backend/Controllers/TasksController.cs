@@ -26,19 +26,39 @@ public class TasksController : ControllerBase
 
     [HttpPost]
     [ProducesResponseType(typeof(TaskItemDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(CreateTaskDto dto)
     {
-        var created = await _service.CreateAsync(dto);
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        try
+        {
+            var created = await _service.CreateAsync(dto);
+            return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // throw error if a task with the same title already exists (case-insensitive)
+            return Conflict(new { message = ex.Message });
+        }
     }
 
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(int id, UpdateTaskDto dto)
     {
-        var ok = await _service.UpdateAsync(id, dto);
-        return ok ? NoContent() : NotFound();
+        try
+        {
+            var ok = await _service.UpdateAsync(id, dto);
+            return ok ? NoContent() : NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            // throw error if a task with the same title already exists (case-insensitive)
+            return Conflict(new { message = ex.Message });
+        }
     }
 
     [HttpDelete("{id}")]

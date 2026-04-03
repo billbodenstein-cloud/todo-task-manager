@@ -9,6 +9,9 @@ type UseTaskFormProps = {
   onClose: () => void;
 };
 
+// NOTE: Moved form state management and validation logic into a custom hook to keep the TaskForm component cleaner
+// and more focused on presentation. This also makes the logic easier to test w/Jest in isolation.
+
 export function useTaskForm({ task, onCreate, onUpdate, onClose }: UseTaskFormProps) {
   const [title, setTitle] = useState('');
   const [isComplete, setIsComplete] = useState(false);

@@ -79,6 +79,14 @@ Tests
 dotnet test src/backend/Tests/TodoBackend.Tests.csproj
 ```
 
+- Frontend unit tests use [Jest](https://jestjs.io/) with `ts-jest`. Test files live in `src/frontend/src/__tests__`. Run them with:
+
+```bash
+cd src/frontend
+npm install   # if not already done
+npm test
+```
+
 Key files
 
 - `src/backend/Program.cs` — app startup and DI registration

@@ -66,17 +66,20 @@ export default function TaskList() {
       field: 'dueBy',
       headerName: 'Due By',
       width: 140,
-      renderCell: params => {
-        if (!params.value) return '';
-        const d = new Date(params.value);
-        return d.toLocaleDateString();
-      }
+      type: 'date',
+      valueGetter: ({ value }) => (value ? new Date(value) : null),
+      valueFormatter: ({ value }) => (value ? (value as Date).toLocaleDateString() : ''),
     },
     {
       field: 'isComplete',
       headerName: 'State',
       width: 120,
-      renderCell: params => (params.value ? 'Complete' : 'Open'),
+      type: 'singleSelect',
+      valueOptions: [
+        { value: false, label: 'Open' },
+        { value: true, label: 'Complete' },
+      ],
+      valueFormatter: ({ value }) => (value ? 'Complete' : 'Open'),
     },
     {
       field: 'actions',
@@ -148,6 +151,7 @@ export default function TaskList() {
             rows={rows}
             columns={columns}
             getRowId={r => r.id}
+            getRowClassName={params => params.row.isComplete ? 'row-complete' : ''}
             loading={isLoading}
             onRowClick={handleRowClick}
             autoHeight

@@ -21,6 +21,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     try
     {
+        // Probably want to do migrations in deployment pipeline in a real app,
+        // but for this demo ensures the database is always up to date.
         db.Database.Migrate();
     }
     catch (Exception ex)

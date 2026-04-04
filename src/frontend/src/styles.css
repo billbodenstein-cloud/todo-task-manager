@@ -1,7 +1,7 @@
 /*
  * Global styles for the Task Manager app.
  * TODO: In a larger app, we would likely use CSS modules or styled-components for better scoping and maintainability.
- * Also, want to match product branding colors and fonts, currently unknown, possibly adding theming support.
+ * Also, may want to match product branding colors and fonts, currently unknown, possibly adding theming support.
  */
 
 body {
@@ -9,8 +9,11 @@ body {
 	background: #e6f2ff; /* light blue page background */
 	padding: 1rem;
 }
+#root {
+	background: #e6f2ff;
+}
 .app {
-	background: #ffffff;
+	background: #e6f2ff;
 	padding: 1.5rem;
 	border-radius: 8px;
 	box-shadow: 0 2px 8px rgba(0,0,0,0.06);
@@ -21,16 +24,18 @@ li { display:flex; gap:8px; align-items:center; padding:4px 0 }
 
 /* DataGrid header styling */
 .tasks-grid .MuiDataGrid-columnHeaders {
-	background-color: #185ed6; /* dark blue */
+	background-color: #1976d2; /* dark blue, match default button color */
 	color: #ffffff;
 }
 .MuiDataGrid-root {
 	background: #ffffff; /* ensure grid body is white */
 }
+.tasks-grid .row-complete {
+	color: #aaa;    /* grey text for completed tasks */
+}
 
 /* TaskForm styling: match DataGrid body and stand out with a subtle blue border */
 .task-form {
 	background: #ffffff;
-	border: 1px solid rgba(11,61,145,0.12);
 	border-radius: 6px;
 }

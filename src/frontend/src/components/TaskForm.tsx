@@ -19,7 +19,7 @@ export default function TaskForm({ task, onClose, onCreate, onUpdate }: Props) {
   const isNew = task.id === 0;
 
   return (
-    <Box className="task-form" sx={{ width: 320, p: 2 }}>
+    <Box className="task-form" sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2 }}>
       <Typography variant="h6" gutterBottom>{isNew ? 'New Task' : 'Edit Task'}</Typography>
       <TextField 
         fullWidth 

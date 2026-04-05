@@ -101,6 +101,21 @@ Troubleshooting
 - If the backend fails to build because files are locked, stop any running `dotnet run` instance that serves the project.
 - If the frontend fails to fetch the API during dev, confirm the backend is running and that `vite` proxy port matches the backend URL.
 
+Possible future features
+
+- Add login authentication and multi-user support. HTTP -> HTTPS using JWT.
+- Add user_id to database, always filter get requests by user_id, passed as claim in JWT.
+- Search endpoint and change frontend to search/filter on backend instead of using DataGrid.
+- Task priorities (e.g. low/medium/high) with sorting and visual indicators.
+- Recurring tasks — repeat on a schedule (daily, weekly, etc.).
+- Subtasks and/or linking related tasks.
+- Task categories or tags for grouping and filtering.
+- Soft delete / archive completed tasks instead of permanent delete, with a restore option.
+- Bulk actions — mark multiple tasks complete or delete multiple at once.
+- Due date reminders via browser notifications or email (requires notification/email service).
+- Optimistic UI updates — reflect mutations immediately in the UI before the server confirms, then roll back on error.
+
+
 Next steps (suggestions)
 
 - Add a Dockerfile for the backend and frontend build stage.

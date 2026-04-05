@@ -19,8 +19,8 @@ export default function TaskList() {
     { retry: false }
   );
 
-  const createMut = useMutation<TaskItem, Error, { title: string; dueBy?: string | null }>(
-    ({ title, dueBy }: { title: string; dueBy?: string | null }) => createTask(title, dueBy),
+  const createMut = useMutation<TaskItem, Error, { title: string; isComplete: boolean; dueBy?: string | null }>(
+    ({ title, isComplete, dueBy }: { title: string; isComplete: boolean; dueBy?: string | null }) => createTask(title, isComplete, dueBy),
     {
       onSuccess: () => {
         qc.invalidateQueries(['tasks']);
@@ -109,8 +109,8 @@ export default function TaskList() {
 
   const handleCloseForm = () => setSelected(null);
 
-  const handleCreate = (title: string, dueBy?: string | null) => {
-    createMut.mutate({ title, dueBy }, { onSuccess: () => setSelected(null) });
+  const handleCreate = (title: string, isComplete: boolean, dueBy?: string | null) => {
+    createMut.mutate({ title, isComplete, dueBy }, { onSuccess: () => setSelected(null) });
   };
 
   const handleUpdate = (task: TaskItem) => {
@@ -153,7 +153,9 @@ export default function TaskList() {
             getRowId={r => r.id}
             getRowClassName={params => params.row.isComplete ? 'row-complete' : ''}
             loading={isLoading}
+            localeText={{ noRowsLabel: 'No tasks' }}
             onRowClick={handleRowClick}
+            rowSelectionModel={selected && selected.id !== 0 ? [selected.id] : []}
             autoHeight
             initialState={{
               pagination: {

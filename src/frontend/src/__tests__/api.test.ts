@@ -28,7 +28,7 @@ describe('createTask', () => {
     const created = mockTask();
     mockFetch(200, created);
 
-    const result = await createTask('Test task', '2026-04-09');
+    const result = await createTask('Test task', false, '2026-04-09');
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
     const [url, init] = (global.fetch as jest.Mock).mock.calls[0];

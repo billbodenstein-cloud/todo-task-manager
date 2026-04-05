@@ -36,8 +36,8 @@ export async function fetchTasks(): Promise<TaskItem[]> {
   return res.json();
 }
 
-export async function createTask(title: string, dueBy?: string | null): Promise<TaskItem> {
-  const body: CreateTaskBody = { title, isComplete: false, dueBy: dueBy ?? null };
+export async function createTask(title: string, isComplete: boolean = false, dueBy?: string | null): Promise<TaskItem> {
+  const body: CreateTaskBody = { title, isComplete, dueBy: dueBy ?? null };
   const res = await fetch(
     '/api/tasks',
     {

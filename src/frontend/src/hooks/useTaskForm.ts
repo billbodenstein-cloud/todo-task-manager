@@ -4,7 +4,7 @@ import { buildTaskFormSchema } from '../schemas/taskFormSchema';
 
 type UseTaskFormProps = {
   task: TaskItem | null;
-  onCreate: (title: string, dueBy?: string | null) => void;
+  onCreate: (title: string, isComplete: boolean, dueBy?: string | null) => void;
   onUpdate: (task: TaskItem) => void;
   onClose: () => void;
 };
@@ -44,7 +44,7 @@ export function useTaskForm({ task, onCreate, onUpdate, onClose }: UseTaskFormPr
     try {
       await schema.validate({ title, dueBy: dueBy || null }, { abortEarly: false });
       if (task!.id === 0) {
-        onCreate(title, dueBy || null);
+        onCreate(title, isComplete, dueBy || null);
       } else {
         onUpdate({ ...task!, title, isComplete, dueBy: dueBy || null });
       }

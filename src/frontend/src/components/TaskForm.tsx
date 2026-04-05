@@ -6,7 +6,7 @@ import { useTaskForm } from '../hooks/useTaskForm';
 type Props = {
   task: TaskItem | null
   onClose: () => void
-  onCreate: (title: string, dueBy?: string | null) => void
+  onCreate: (title: string, isComplete: boolean, dueBy?: string | null) => void
   onUpdate: (task: TaskItem) => void
 }
 
